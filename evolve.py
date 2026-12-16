@@ -93,7 +93,10 @@ def main(total, chunk, seed=7, out="run1"):
                "passives": [new_team(rng) for _ in range(4)] if MIX else [],
                "seconds": SECONDS, "gens": [], "gen1": clone(pop[0])}
 
-    passives = log["passives"]
+    passives = log.get("passives") or []
+    if MIX and not passives:
+        passives = [new_team(rng) for _ in range(4)]
+        log["passives"] = passives
     stop = min(total, len(log["gens"]) + chunk)
     pins = {}
     for name, attr in (("BB_W_POSS", "W_POSS"), ("BB_W_CLOSE", "W_CLOSE"),
@@ -173,4 +176,6 @@ def main(total, chunk, seed=7, out="run1"):
 
 
 if __name__ == "__main__":
-    main(int(sys.argv[1]), int(sys.argv[2]), out=sys.argv[3] if len(sys.argv) > 3 else "run1")
+    total = int(sys.argv[1]) if len(sys.argv) > 1 else 300
+    chunk = int(sys.argv[2]) if len(sys.argv) > 2 else total
+    main(total, chunk, out=sys.argv[3] if len(sys.argv) > 3 else "run1")
